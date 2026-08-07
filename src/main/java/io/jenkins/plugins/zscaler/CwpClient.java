@@ -3,7 +3,7 @@ package io.jenkins.plugins.zscaler;
 import com.cloudbees.plugins.credentials.common.StandardUsernamePasswordCredentials;
 import hudson.AbortException;
 import hudson.ProxyConfiguration;
-import org.apache.commons.lang.StringUtils;
+import hudson.Util;
 import retrofit2.Retrofit;
 
 public class CwpClient {
@@ -20,10 +20,10 @@ public class CwpClient {
     String clientSecret = credentials.getPassword().getPlainText();
     String authUrl = configuration.getAuthUrl();
 
-    if (StringUtils.isBlank(apiUrl)
-        || StringUtils.isBlank(clientId)
-        || StringUtils.isBlank(clientSecret)
-        || StringUtils.isBlank(authUrl)) {
+    if (Util.fixEmptyAndTrim(apiUrl) == null
+        || Util.fixEmptyAndTrim(clientId) == null
+        || Util.fixEmptyAndTrim(clientSecret) == null
+        || Util.fixEmptyAndTrim(authUrl) == null) {
       throw new AbortException("Invalid Zscaler IaC scanner plugin configuration");
     }
 

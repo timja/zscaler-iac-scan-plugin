@@ -3,7 +3,6 @@ package io.jenkins.plugins.zscaler;
 import com.google.common.io.Resources;
 import hudson.Functions;
 import hudson.model.Run;
-import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -70,7 +69,7 @@ public class ReportTest {
     Mockito.when(run.getNumber()).thenReturn(1);
     String results = underTest.getResults();
     Assert.assertNotNull(results);
-    Assert.assertTrue(StringUtils.contains(results, "\"noResourcesMessage\":\"No IaC resources were detected during the scan\""));
+    Assert.assertTrue(results.contains("\"noResourcesMessage\":\"No IaC resources were detected during the scan\""));
   }
 
   @Test
@@ -82,6 +81,6 @@ public class ReportTest {
     Mockito.when(run.getNumber()).thenReturn(2);
     String results = underTest.getResults();
     Assert.assertNotNull(results);
-    Assert.assertTrue(StringUtils.contains(results, "\"errorMessage\":\"Scan failed to complete\""));
+    Assert.assertTrue(results.contains("\"errorMessage\":\"Scan failed to complete\""));
   }
 }

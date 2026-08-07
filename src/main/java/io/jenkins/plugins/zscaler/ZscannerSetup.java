@@ -13,8 +13,6 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.SystemUtils;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import retrofit2.Response;
@@ -108,13 +106,13 @@ public class ZscannerSetup {
 
     String body = "{\"platform\": \"%s\",\"arch\":\"%s\"}";
 
-    String osArch = SystemUtils.OS_ARCH;
+    String osArch = System.getProperty("os.arch");
     if (osArch.equals("amd64")) {
       osArch = "x86_64";
     } else if (osArch.equals("aarch64")) {
       osArch = "arm64";
     }
-    String osName = SystemUtils.OS_NAME;
+    String osName = System.getProperty("os.name");
     if (osName.toLowerCase(Locale.ROOT).contains("mac")) {
       osName = "Darwin";
     }
@@ -175,10 +173,11 @@ public class ZscannerSetup {
       configuration.getRegion().toUpperCase(Locale.ROOT)
     };
     if (proxyString != null) {
-      ArrayUtils.add(command, "--proxy");
-      ArrayUtils.add(command, proxyString);
+      command = java.util.Arrays.copyOf(command, command.length + 2);
+      command[command.length - 2] = "--proxy";
+      command[command.length - 1] = proxyString;
     }
-    LOGGER.log(Level.INFO,"Login Command:: " + ArrayUtils.toString(command));
+    LOGGER.log(Level.INFO,"Login Command:: " + java.util.Arrays.toString(command));
     Process exec = processBuilder.command(command).directory(new File(binaryLoc)).start();
 
     try (InputStream errorStream = exec.getErrorStream();
@@ -292,10 +291,11 @@ public class ZscannerSetup {
             "cicd"
     };
     if (proxyString != null) {
-      ArrayUtils.add(command, "--proxy");
-      ArrayUtils.add(command, proxyString);
+      command = java.util.Arrays.copyOf(command, command.length + 2);
+      command[command.length - 2] = "--proxy";
+      command[command.length - 1] = proxyString;
     }
-    LOGGER.log(Level.INFO,"Update Command:: " + ArrayUtils.toString(command));
+    LOGGER.log(Level.INFO,"Update Command:: " + java.util.Arrays.toString(command));
     Process exec = processBuilder.command(command).directory(new File(binaryLoc)).start();
 
     try (InputStream errorStream = exec.getErrorStream();

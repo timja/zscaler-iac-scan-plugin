@@ -19,7 +19,6 @@ import io.jenkins.plugins.zscaler.models.ValidateIntegrationRequest;
 import jenkins.model.GlobalConfiguration;
 import jenkins.model.Jenkins;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
@@ -39,7 +38,7 @@ import java.util.logging.Logger;
 import static com.cloudbees.plugins.credentials.CredentialsMatchers.filter;
 import static com.cloudbees.plugins.credentials.CredentialsMatchers.withId;
 import static com.cloudbees.plugins.credentials.CredentialsProvider.lookupCredentials;
-import static org.apache.commons.lang.StringUtils.trimToEmpty;
+import hudson.Util;
 
 @Extension
 public class Configuration extends GlobalConfiguration implements Serializable, ExtensionPoint {
@@ -198,7 +197,7 @@ public class Configuration extends GlobalConfiguration implements Serializable, 
 
     try {
       String accessToken = auth.populateAccessToken();
-      if (StringUtils.isNotBlank(accessToken)) {
+      if (Util.fixEmptyAndTrim(accessToken) != null) {
         String rootUrl = Jenkins.get().getRootUrl();
         try {
           validateInstallation(apiUrl, clientId, rootUrl, auth);
@@ -225,7 +224,7 @@ public class Configuration extends GlobalConfiguration implements Serializable, 
                 Jenkins.get(),
                 ACL.SYSTEM,
                 Collections.emptyList()),
-            withId(trimToEmpty(credentialsId)));
+            withId(Util.fixNull(credentialsId).trim()));
 
     if (creds.isEmpty()) {
       return Optional.empty();

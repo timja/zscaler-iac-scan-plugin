@@ -8,7 +8,6 @@ import hudson.model.TaskListener;
 import io.jenkins.plugins.zscaler.models.BuildDetails;
 import jenkins.security.MasterToSlaveCallable;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -19,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import hudson.Util;
 
 public class RunScanTask extends MasterToSlaveCallable<Object, RuntimeException> {
 
@@ -87,11 +87,11 @@ public class RunScanTask extends MasterToSlaveCallable<Object, RuntimeException>
       List<String> commandList = new ArrayList<>();
       commandList.addAll(commandPrefix);
 
-      if(StringUtils.isNotEmpty(filePath)) {
+      if(Util.fixEmpty(filePath) != null) {
         listener.getLogger().println("Scan file path is set to: " + filePath);
         commandList.add("-f");
         commandList.add(filePath);
-      } else if (StringUtils.isNotEmpty(dirPath)){
+      } else if (Util.fixEmpty(dirPath) != null){
         listener.getLogger().println("Scan directory path is set to: " + dirPath);
         commandList.add("-d");
         commandList.add(dirPath);
@@ -122,7 +122,7 @@ public class RunScanTask extends MasterToSlaveCallable<Object, RuntimeException>
         commandList.add("--repo-type");
         commandList.add(buildDetails.getAdditionalDetails().get("scm_type"));
       }
-      if (buildDetails.getAdditionalDetails() != null && StringUtils.isNotEmpty(buildDetails.getAdditionalDetails().get("log_level"))) {
+      if (buildDetails.getAdditionalDetails() != null && Util.fixEmpty(buildDetails.getAdditionalDetails().get("log_level")) != null) {
         commandList.add("--log-level");
         commandList.add(buildDetails.getAdditionalDetails().get("log_level"));
       }
@@ -150,7 +150,7 @@ public class RunScanTask extends MasterToSlaveCallable<Object, RuntimeException>
           InputStream resultStream = exec.getInputStream()) {
         resp = IOUtils.toString(resultStream, Charset.defaultCharset());
         String err = IOUtils.toString(errorStream, Charset.defaultCharset());
-        if (StringUtils.isNotBlank(err)) {
+        if (Util.fixEmptyAndTrim(err) != null) {
           listener.getLogger().println(err);
         }
       }
@@ -161,7 +161,7 @@ public class RunScanTask extends MasterToSlaveCallable<Object, RuntimeException>
       ZscannerSetup.cleanup(binaryLoc);
     }
 
-    if (StringUtils.isEmpty(resp)) {
+    if (Util.fixEmpty(resp) == null) {
       // if result is null then err in above try block will be populated
       listener.getLogger().println("Failed to run scan, the results are empty");
       throw new AbortException("Zscaler IaC scan failed");

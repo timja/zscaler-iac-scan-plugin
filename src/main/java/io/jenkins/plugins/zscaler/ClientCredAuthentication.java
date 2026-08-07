@@ -6,7 +6,6 @@ import io.jenkins.plugins.zscaler.models.AuthenticationResponse;
 import okhttp3.FormBody;
 import okhttp3.RequestBody;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
 import retrofit2.Call;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -16,6 +15,7 @@ import java.nio.charset.Charset;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import hudson.Util;
 
 public class ClientCredAuthentication {
 
@@ -62,7 +62,7 @@ public class ClientCredAuthentication {
   }
 
   public String getAccessToken() throws AbortException {
-    if (StringUtils.isBlank(accessToken)) {
+    if (Util.fixEmptyAndTrim(accessToken) == null) {
       populateAccessToken();
     }
     return accessToken;
